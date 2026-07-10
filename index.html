@@ -6,30 +6,30 @@
 <title>Health Panel — Calorie Calculator, Supplement Finder & Health News</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=Public+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Spectral:ital,wght@0,400;0,500;0,600;1,400;1,600&family=Archivo:wght@400;500;600;700&family=Courier+Prime:wght@400;700&display=swap" rel="stylesheet">
 <style>
   :root{
-    --chalk:#F6F4EE;
-    --chalk-deep:#EDE8DA;
-    --pine:#1E2E26;
-    --pine-soft:#3C544A;
-    --moss:#5B7F63;
-    --moss-deep:#45624B;
-    --moss-bg:#E7EEE6;
-    --ochre:#C69344;
-    --ochre-deep:#A87A34;
-    --ochre-bg:#F6ECD9;
-    --stone:#948A78;
-    --stone-light:#DDD6C6;
+    --chalk:#EFE8D6;
+    --chalk-deep:#E6DCC2;
+    --pine:#2B2620;
+    --pine-soft:#5C5544;
+    --moss:#A5672E;
+    --moss-deep:#8A5424;
+    --moss-bg:#EFE0C8;
+    --ochre:#3F5942;
+    --ochre-deep:#2F4432;
+    --ochre-bg:#E3E8DD;
+    --stone:#8A7F68;
+    --stone-light:#C9BF9F;
     --clay:#A8472F;
-    --clay-bg:#F5E2DA;
-    --white:#FFFFFF;
-    --font-display:'Fraunces', serif;
-    --font-body:'Public Sans', sans-serif;
-    --font-mono:'IBM Plex Mono', monospace;
-    --radius:14px;
-    --radius-sm:8px;
-    --shadow:0 1px 2px rgba(30,46,38,0.04), 0 8px 24px -12px rgba(30,46,38,0.12);
+    --clay-bg:#F0DDC8;
+    --white:#F7F2E4;
+    --font-display:'Spectral', serif;
+    --font-body:'Archivo', sans-serif;
+    --font-mono:'Courier Prime', monospace;
+    --radius:3px;
+    --radius-sm:2px;
+    --shadow:0 1px 2px rgba(43,38,32,0.05), 0 8px 20px -12px rgba(43,38,32,0.14);
   }
 
   *,*::before,*::after{box-sizing:border-box;}
@@ -76,8 +76,9 @@
   .wordmark{
     font-family:var(--font-display);
     font-size:22px;
-    font-weight:700;
-    letter-spacing:0.02em;
+    font-weight:600;
+    font-style:italic;
+    letter-spacing:0.01em;
     display:flex;
     align-items:center;
     gap:8px;
@@ -253,7 +254,7 @@
   .facts-panel{
     background:var(--white);
     border:1.5px solid var(--pine);
-    border-radius:10px;
+    border-radius:2px;
     overflow:hidden;
   }
   .facts-panel .facts-top{
@@ -278,7 +279,7 @@
     justify-content:space-between;
     align-items:baseline;
     padding:9px 18px;
-    border-bottom:1px solid var(--stone-light);
+    border-bottom:1px dashed var(--stone-light);
     gap:10px;
   }
   .facts-row:last-child{border-bottom:none;}
@@ -405,7 +406,7 @@
     background:var(--ochre-bg);
     border-top:1px solid var(--stone-light);
     font-size:13px;
-    color:#6B4A17;
+    color:var(--ochre-deep);
     line-height:1.5;
   }
   .caution-box.severe{background:var(--clay-bg); color:#7A2E1B;}
