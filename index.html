@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Verdant — Personal Health Hub</title>
+<title>Health Panel — Calorie Calculator, Supplement Finder & Health News</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=Public+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
@@ -200,6 +200,8 @@
     gap:6px;
   }
   .segmented.goal{grid-template-columns:repeat(3,1fr);}
+  .segmented.two{grid-template-columns:repeat(2,1fr);}
+  .activity-desc{font-size:13px; color:var(--pine-soft); margin-top:8px; line-height:1.5; min-height:18px;}
   .segmented button{
     border:1.5px solid var(--stone-light);
     background:var(--chalk);
@@ -418,6 +420,16 @@
   }
   .conflict-panel.none{border-color:var(--moss); background:var(--moss-bg);}
   .conflict-panel h4{font-size:14px; margin-bottom:8px; color:var(--pine);}
+
+  .upsell-box{
+    margin-top:32px;
+    padding:20px 22px;
+    border:1.5px dashed var(--ochre);
+    border-radius:var(--radius);
+    background:var(--ochre-bg);
+  }
+  .upsell-box h4{font-size:14.5px; margin-bottom:6px; color:var(--ochre-deep);}
+  .upsell-box p{font-size:13px; color:var(--pine-soft); line-height:1.55;}
   .conflict-item{font-size:13.5px; margin-top:8px; line-height:1.5; color:var(--pine-soft);}
   .conflict-item.positive{color:var(--moss-deep);}
   .conflict-item strong{color:var(--pine);}
@@ -479,9 +491,11 @@
 <div class="app">
 
   <header class="topbar">
-    <div class="wordmark"><span class="dot"></span>Verdant</div>
+    <div class="wordmark"><span class="dot"></span>Health Panel</div>
     <nav class="tabs" role="tablist" aria-label="Main sections">
       <button class="tab-btn active" data-tab="calc" role="tab" aria-selected="true">Calculator</button>
+      <button class="tab-btn" data-tab="diet" role="tab" aria-selected="false">Diet Plan</button>
+      <button class="tab-btn" data-tab="training" role="tab" aria-selected="false">Training Plan</button>
       <button class="tab-btn" data-tab="supp" role="tab" aria-selected="false">Supplement Finder</button>
       <button class="tab-btn" data-tab="news" role="tab" aria-selected="false">Health News</button>
     </nav>
@@ -548,6 +562,7 @@
               <button type="button" data-val="1.725">Active</button>
               <button type="button" data-val="1.9">Very active</button>
             </div>
+            <p class="activity-desc" id="activityDesc"></p>
           </div>
 
           <div class="field span-2">
@@ -564,6 +579,92 @@
       </div>
 
       <div class="results-wrap" id="calcResults"></div>
+    </section>
+
+    <!-- ============ DIET PLAN CREATOR ============ -->
+    <section id="panel-diet" class="panel">
+      <div class="panel-head">
+        <span class="eyebrow">Eat To Your Numbers</span>
+        <h1>Build a day of eating around your macros</h1>
+        <p class="sub">A simple, macro-matched meal plan pieced together from real food combinations. Pulls your numbers from the calculator automatically \u2014 or set your own below.</p>
+      </div>
+
+      <div class="card">
+        <div class="field-grid">
+          <div class="field">
+            <label for="dietKcal">Daily calories</label>
+            <input type="number" id="dietKcal" value="2200" min="1200" max="5000">
+          </div>
+          <div class="field">
+            <label for="dietProtein">Protein (g)</label>
+            <input type="number" id="dietProtein" value="150" min="30" max="400">
+          </div>
+          <div class="field">
+            <label for="dietCarb">Carbs (g)</label>
+            <input type="number" id="dietCarb" value="220" min="20" max="600">
+          </div>
+          <div class="field">
+            <label for="dietFat">Fat (g)</label>
+            <input type="number" id="dietFat" value="70" min="15" max="200">
+          </div>
+        </div>
+        <p id="dietSourceNote" style="font-size:12.5px;color:var(--stone);margin:14px 0 0;">Run the calculator tab first and these numbers fill in automatically \u2014 or just edit them directly.</p>
+        <button class="btn-primary" id="dietBtn">Generate meal plan</button>
+      </div>
+
+      <div class="results-wrap" id="dietResults"></div>
+
+      <div class="upsell-box">
+        <h4>Want more variety?</h4>
+        <p>This free plan mixes from a curated set of whole foods to hit your numbers for one day. A paid tier is planned with a much wider food library, micronutrient targets (iron, B12, fiber and more), weekly rotations instead of a single repeating day, and grocery lists \u2014 weekly or monthly.</p>
+      </div>
+    </section>
+
+    <!-- ============ TRAINING PLAN CREATOR ============ -->
+    <section id="panel-training" class="panel">
+      <div class="panel-head">
+        <span class="eyebrow">Move With Purpose</span>
+        <h1>Build a weekly training split</h1>
+        <p class="sub">A simple, balanced routine built from proven movement patterns \u2014 pick your goal, how many days you\u2019ve got, and what equipment you can use.</p>
+      </div>
+
+      <div class="card">
+        <div class="field-grid">
+          <div class="field span-2">
+            <label>Goal</label>
+            <div class="segmented goal" id="trainGoalSeg">
+              <button type="button" class="active" data-val="muscle">Build muscle</button>
+              <button type="button" data-val="strength">Get stronger</button>
+              <button type="button" data-val="fitness">General fitness</button>
+            </div>
+          </div>
+          <div class="field span-2">
+            <label>Days per week</label>
+            <div class="segmented" id="trainDaysSeg">
+              <button type="button" data-val="2">2</button>
+              <button type="button" class="active" data-val="3">3</button>
+              <button type="button" data-val="4">4</button>
+              <button type="button" data-val="5">5</button>
+              <button type="button" data-val="6">6</button>
+            </div>
+          </div>
+          <div class="field span-2">
+            <label>Equipment</label>
+            <div class="segmented two" id="trainEquipSeg">
+              <button type="button" class="active" data-val="gym">Gym</button>
+              <button type="button" data-val="home">Home / bodyweight</button>
+            </div>
+          </div>
+        </div>
+        <button class="btn-primary" id="trainBtn">Generate my training plan</button>
+      </div>
+
+      <div class="results-wrap" id="trainingResults"></div>
+
+      <div class="upsell-box">
+        <h4>Want progression built in?</h4>
+        <p>This free plan gives you a solid, balanced weekly structure. A paid tier is planned with week-to-week progression, deload weeks, and exercise substitutions if something\u2019s unavailable or bothers a joint \u2014 weekly or monthly, and combinable with the diet plan subscription above.</p>
+      </div>
     </section>
 
     <!-- ============ SUPPLEMENT FINDER ============ -->
@@ -612,7 +713,7 @@
   </main>
 
   <footer class="site-footer">
-    <p><strong>Verdant is general wellness information, not medical advice.</strong> Calorie estimates and supplement suggestions are based on established research and population averages — they don't account for your full medical history. Talk to a doctor or pharmacist before starting a new supplement, especially if you're pregnant or breastfeeding, take prescription medication, or manage a chronic condition.</p>
+    <p><strong>Health Panel is general wellness information, not medical advice.</strong> Calorie estimates and supplement suggestions are based on established research and population averages — they don't account for your full medical history. Talk to a doctor or pharmacist before starting a new supplement, especially if you're pregnant or breastfeeding, take prescription medication, or manage a chronic condition.</p>
   </footer>
 
 </div>
@@ -1038,6 +1139,20 @@ function bindSegmented(id){
 bindSegmented('activitySeg');
 bindSegmented('goalSeg');
 
+const ACTIVITY_DESCRIPTIONS = {
+  "1.2": "Desk job, little to no exercise \u2014 mostly sitting throughout the day.",
+  "1.375": "Light exercise or sports 1\u20133 days a week \u2014 casual walks, occasional gym sessions.",
+  "1.55": "Moderate exercise or sports 3\u20135 days a week \u2014 a regular gym routine or active hobbies.",
+  "1.725": "Hard exercise or sports 6\u20137 days a week \u2014 consistent daily training.",
+  "1.9": "Very hard training twice a day, or a physically demanding job on top of regular exercise."
+};
+function updateActivityDesc(){
+  const active = $('#activitySeg .active');
+  $('#activityDesc').textContent = active ? (ACTIVITY_DESCRIPTIONS[active.dataset.val] || '') : '';
+}
+$('#activitySeg').addEventListener('click', updateActivityDesc);
+updateActivityDesc();
+
 $('#calcBtn').addEventListener('click', () => {
   const sex = $('#sex').value;
   const age = parseFloat($('#age').value) || 0;
@@ -1094,6 +1209,277 @@ $('#calcBtn').addEventListener('click', () => {
       </div>
     </div>
   `;
+
+  $('#dietKcal').value = r0(target);
+  $('#dietProtein').value = proteinG;
+  $('#dietCarb').value = carbG;
+  $('#dietFat').value = fatG;
+  $('#dietSourceNote').textContent = 'Pulled from your calculator results just now \u2014 edit any number to override.';
+});
+
+/* =========================================================
+   DIET PLAN CREATOR
+   ========================================================= */
+const FOODS = {
+  protein: [
+    { name:"Chicken breast", per100:{kcal:165, p:31, c:0, f:3.6}, max:250, meals:["lunch","dinner"] },
+    { name:"Salmon", per100:{kcal:208, p:20, c:0, f:13}, max:220, meals:["lunch","dinner"] },
+    { name:"Lean ground beef (93/7)", per100:{kcal:152, p:21, c:0, f:7}, max:220, meals:["lunch","dinner"] },
+    { name:"Egg", unit:"egg", pluralUnit:"eggs", perUnit:{kcal:78, p:6, c:0.6, f:5}, max:4, meals:["breakfast"] },
+    { name:"Greek yogurt (nonfat)", per100:{kcal:59, p:10, c:3.6, f:0.4}, max:300, meals:["breakfast","snack"] },
+    { name:"Tofu (firm)", per100:{kcal:144, p:17, c:3, f:8}, max:250, meals:["lunch","dinner"] },
+    { name:"Canned tuna (in water)", per100:{kcal:116, p:26, c:0, f:1}, max:200, meals:["lunch"] },
+    { name:"Turkey breast", per100:{kcal:135, p:30, c:0, f:1}, max:250, meals:["lunch","dinner"] },
+    { name:"Cottage cheese (low-fat)", per100:{kcal:84, p:11, c:3.4, f:2.5}, max:300, meals:["breakfast","snack"] },
+    { name:"Shrimp", per100:{kcal:99, p:24, c:0.2, f:0.3}, max:220, meals:["lunch","dinner"] }
+  ],
+  carb: [
+    { name:"White rice (cooked)", per100:{kcal:130, p:2.7, c:28, f:0.3}, max:350, meals:["lunch","dinner"] },
+    { name:"Brown rice (cooked)", per100:{kcal:112, p:2.6, c:24, f:0.9}, max:350, meals:["lunch","dinner"] },
+    { name:"Rolled oats (dry)", per100:{kcal:389, p:17, c:66, f:7}, max:90, meals:["breakfast"] },
+    { name:"Potato (baked)", per100:{kcal:93, p:2.5, c:21, f:0.1}, max:350, meals:["lunch","dinner"] },
+    { name:"Sweet potato (baked)", per100:{kcal:90, p:2, c:21, f:0.1}, max:350, meals:["lunch","dinner"] },
+    { name:"Quinoa (cooked)", per100:{kcal:120, p:4.4, c:21, f:1.9}, max:300, meals:["lunch","dinner"] },
+    { name:"Whole wheat bread", unit:"slice", pluralUnit:"slices", perUnit:{kcal:69, p:3.6, c:12, f:1}, max:4, meals:["breakfast","snack"] },
+    { name:"Banana", per100:{kcal:89, p:1.1, c:23, f:0.3}, max:200, meals:["breakfast","snack"] },
+    { name:"Mixed berries", per100:{kcal:50, p:0.7, c:12, f:0.3}, max:250, meals:["breakfast","snack"] }
+  ],
+  fat: [
+    { name:"Olive oil", unit:"tbsp", pluralUnit:"tbsp", perUnit:{kcal:119, p:0, c:0, f:13.5}, max:2, meals:["lunch","dinner"] },
+    { name:"Avocado", per100:{kcal:160, p:2, c:8.5, f:14.7}, max:150, meals:["lunch","dinner","breakfast"] },
+    { name:"Almonds", per100:{kcal:579, p:21, c:22, f:50}, max:50, meals:["snack"] },
+    { name:"Peanut butter", unit:"tbsp", pluralUnit:"tbsp", perUnit:{kcal:94, p:4, c:3, f:8}, max:3, meals:["breakfast","snack"] },
+    { name:"Walnuts", per100:{kcal:654, p:15, c:14, f:65}, max:50, meals:["snack"] },
+    { name:"Chia seeds", unit:"tbsp", pluralUnit:"tbsp", perUnit:{kcal:49, p:1.7, c:4.2, f:3}, max:2, meals:["breakfast","snack"] }
+  ],
+  veg: [
+    { name:"Steamed broccoli", per100:{kcal:35, p:2.4, c:7, f:0.4}, max:150, meals:["lunch","dinner"] },
+    { name:"Spinach", per100:{kcal:23, p:2.9, c:3.6, f:0.4}, max:150, meals:["lunch","dinner"] },
+    { name:"Mixed greens salad", per100:{kcal:20, p:1.5, c:3.5, f:0.2}, max:150, meals:["lunch","dinner"] },
+    { name:"Bell peppers", per100:{kcal:31, p:1, c:6, f:0.3}, max:150, meals:["lunch","dinner"] },
+    { name:"Asparagus", per100:{kcal:22, p:2.4, c:4, f:0.2}, max:150, meals:["lunch","dinner"] },
+    { name:"Zucchini", per100:{kcal:17, p:1.2, c:3.1, f:0.3}, max:150, meals:["lunch","dinner"] }
+  ]
+};
+
+const MEAL_SPLIT = { breakfast:0.25, lunch:0.35, dinner:0.30, snack:0.10 };
+const MEAL_LABELS = { breakfast:"Breakfast", lunch:"Lunch", dinner:"Dinner", snack:"Snack" };
+const MEAL_ORDER = ["breakfast","lunch","dinner","snack"];
+
+function pickRandom(arr){ return arr[Math.floor(Math.random() * arr.length)]; }
+
+function macroOf(food, amt){
+  if(food.per100){
+    const factor = amt / 100;
+    return { kcal:food.per100.kcal*factor, p:food.per100.p*factor, c:food.per100.c*factor, f:food.per100.f*factor };
+  }
+  return { kcal:food.perUnit.kcal*amt, p:food.perUnit.p*amt, c:food.perUnit.c*amt, f:food.perUnit.f*amt };
+}
+
+function portionForTarget(food, targetGrams, macroKey){
+  const base = food.per100 ? food.per100[macroKey] : food.perUnit[macroKey];
+  if(!base || base <= 0) return food.per100 ? 100 : 1;
+  return food.per100 ? (targetGrams / base) * 100 : (targetGrams / base);
+}
+
+function roundPortion(food, amount){
+  const clamped = food.max ? Math.min(amount, food.max) : amount;
+  if(food.per100) return Math.max(10, Math.round(clamped / 5) * 5);
+  return Math.max(0.5, Math.round(clamped * 2) / 2);
+}
+
+function fmtItem(food, amt){
+  if(food.per100) return `${food.name} \u2014 ${Math.round(amt)}g`;
+  const unitWord = amt === 1 ? food.unit : (food.pluralUnit || food.unit);
+  const amtStr = Number.isInteger(amt) ? amt : amt.toFixed(1);
+  return `${food.name} \u2014 ${amtStr} ${unitWord}`;
+}
+
+function buildMeal(mealKey, kcalTarget, proteinTarget, carbTarget, fatTarget){
+  const proteinOptions = FOODS.protein.filter(f => f.meals.includes(mealKey));
+  const carbOptions = FOODS.carb.filter(f => f.meals.includes(mealKey));
+  const fatOptions = FOODS.fat.filter(f => f.meals.includes(mealKey));
+  const vegOptions = FOODS.veg.filter(f => f.meals.includes(mealKey));
+
+  const items = [];
+  const totals = { kcal:0, p:0, c:0, f:0 };
+  function addItem(food, amt){
+    const m = macroOf(food, amt);
+    items.push({ food, amt, macro:m });
+    totals.kcal += m.kcal; totals.p += m.p; totals.c += m.c; totals.f += m.f;
+  }
+
+  if(proteinOptions.length){
+    const food1 = pickRandom(proteinOptions);
+    addItem(food1, roundPortion(food1, portionForTarget(food1, proteinTarget, 'p')));
+    const remainingP = proteinTarget - totals.p;
+    const others = proteinOptions.filter(f => f !== food1);
+    if(remainingP > 15 && others.length){
+      const food2 = pickRandom(others);
+      addItem(food2, roundPortion(food2, portionForTarget(food2, remainingP, 'p')));
+    }
+  }
+  if(carbOptions.length){
+    const food = pickRandom(carbOptions);
+    const remaining = Math.max(carbTarget - totals.c, 5);
+    addItem(food, roundPortion(food, portionForTarget(food, remaining, 'c')));
+  }
+  if(fatOptions.length){
+    const food = pickRandom(fatOptions);
+    const remaining = Math.max(fatTarget - totals.f, 2);
+    addItem(food, roundPortion(food, portionForTarget(food, remaining, 'f')));
+  }
+  if(vegOptions.length && (mealKey === 'lunch' || mealKey === 'dinner')){
+    addItem(pickRandom(vegOptions), 100);
+  }
+
+  return { mealKey, items, totals };
+}
+
+function generateDietPlan(targetKcal, targetP, targetC, targetF){
+  const meals = MEAL_ORDER.map(mealKey => {
+    const share = MEAL_SPLIT[mealKey];
+    return buildMeal(mealKey, targetKcal * share, targetP * share, targetC * share, targetF * share);
+  });
+  const dayTotals = meals.reduce((acc, m) => ({
+    kcal: acc.kcal + m.totals.kcal, p: acc.p + m.totals.p, c: acc.c + m.totals.c, f: acc.f + m.totals.f
+  }), { kcal:0, p:0, c:0, f:0 });
+  return { meals, dayTotals };
+}
+
+function mealCardHTML(meal){
+  const rows = meal.items.map(it => `<div class="facts-row"><span class="k">${fmtItem(it.food, it.amt)}</span><span class="v">${r0(it.macro.kcal)} kcal</span></div>`).join('');
+  return `
+    <div class="facts-panel">
+      <div class="facts-top">
+        <h3 style="font-size:19px;">${MEAL_LABELS[meal.mealKey]}</h3>
+        <span class="facts-caption">${r0(meal.totals.kcal)} kcal \u00b7 P${r0(meal.totals.p)}g C${r0(meal.totals.c)}g F${r0(meal.totals.f)}g</span>
+      </div>
+      ${rows}
+    </div>
+  `;
+}
+
+function renderDietPlan(plan, targets){
+  const mealsHTML = plan.meals.map(mealCardHTML).join('');
+  const totalsHTML = `
+    <div class="facts-panel">
+      <div class="facts-top">
+        <h3>Day Totals</h3>
+        <span class="facts-caption">vs. your target</span>
+      </div>
+      <div class="facts-row strong"><span class="k">Calories</span><span class="v">${r0(plan.dayTotals.kcal)} kcal <span style="font-weight:400;color:var(--stone);">(target ${r0(targets.kcal)})</span></span></div>
+      <div class="facts-foot">
+        <div class="macro-strip">
+          <div class="macro-chip protein"><span class="label">Protein</span><span class="amt">${r0(plan.dayTotals.p)}g</span></div>
+          <div class="macro-chip carb"><span class="label">Carbs</span><span class="amt">${r0(plan.dayTotals.c)}g</span></div>
+          <div class="macro-chip fat"><span class="label">Fat</span><span class="amt">${r0(plan.dayTotals.f)}g</span></div>
+        </div>
+      </div>
+    </div>
+  `;
+  $('#dietResults').innerHTML = `<div class="rail"><div class="rail-cards">${mealsHTML}</div></div>` + totalsHTML;
+}
+
+$('#dietBtn').addEventListener('click', () => {
+  const targets = {
+    kcal: parseFloat($('#dietKcal').value) || 2000,
+    p: parseFloat($('#dietProtein').value) || 130,
+    c: parseFloat($('#dietCarb').value) || 200,
+    f: parseFloat($('#dietFat').value) || 60
+  };
+  renderDietPlan(generateDietPlan(targets.kcal, targets.p, targets.c, targets.f), targets);
+  $('#dietBtn').textContent = 'Regenerate meal plan';
+});
+
+/* =========================================================
+   TRAINING PLAN CREATOR
+   ========================================================= */
+const EXERCISES = {
+  squat: { gym:["Barbell back squat","Leg press","Goblet squat"], home:["Bodyweight squat","Bulgarian split squat","Jump squat"] },
+  hinge: { gym:["Romanian deadlift","Barbell deadlift","Hip thrust"], home:["Single-leg RDL","Glute bridge","Broad jump"] },
+  hpush: { gym:["Barbell bench press","Dumbbell bench press","Push-up"], home:["Push-up","Incline push-up","Decline push-up"] },
+  hpull: { gym:["Barbell row","Seated cable row","Dumbbell row"], home:["Inverted row","Resistance band row","Doorway row"] },
+  vpush: { gym:["Overhead press","Dumbbell shoulder press","Arnold press"], home:["Pike push-up","Handstand hold push-up","Wall walk"] },
+  vpull: { gym:["Pull-up","Lat pulldown","Assisted pull-up"], home:["Pull-up (if bar available)","Towel row","Doorframe row"] },
+  core: { gym:["Plank","Hanging leg raise","Cable crunch"], home:["Plank","Mountain climbers","Bicycle crunch"] },
+  cond: { gym:["Farmer\u2019s carry","Kettlebell swing","Rowing intervals"], home:["Burpees","Jumping jacks","High knees"] }
+};
+
+const SPLITS = {
+  2: [
+    { label:"Full Body A", patterns:["squat","hpush","hpull","hinge","core"] },
+    { label:"Full Body B", patterns:["hinge","vpush","vpull","squat","cond"] }
+  ],
+  3: [
+    { label:"Full Body A", patterns:["squat","hpush","hpull","core"] },
+    { label:"Full Body B", patterns:["hinge","vpush","vpull","cond"] },
+    { label:"Full Body C", patterns:["squat","hpull","hpush","core"] }
+  ],
+  4: [
+    { label:"Upper A", patterns:["hpush","hpull","vpush","vpull","core"] },
+    { label:"Lower A", patterns:["squat","hinge","cond","core"] },
+    { label:"Upper B", patterns:["vpush","vpull","hpush","hpull","core"] },
+    { label:"Lower B", patterns:["hinge","squat","cond","core"] }
+  ],
+  5: [
+    { label:"Push", patterns:["hpush","vpush","core"] },
+    { label:"Pull", patterns:["hpull","vpull","core"] },
+    { label:"Legs", patterns:["squat","hinge","cond"] },
+    { label:"Upper", patterns:["hpush","hpull","vpush","vpull"] },
+    { label:"Lower", patterns:["squat","hinge","core"] }
+  ],
+  6: [
+    { label:"Push A", patterns:["hpush","vpush","core"] },
+    { label:"Pull A", patterns:["hpull","vpull","core"] },
+    { label:"Legs A", patterns:["squat","hinge","cond"] },
+    { label:"Push B", patterns:["hpush","vpush","core"] },
+    { label:"Pull B", patterns:["hpull","vpull","core"] },
+    { label:"Legs B", patterns:["squat","hinge","cond"] }
+  ]
+};
+
+const GOAL_SCHEMES = {
+  muscle: { sets:"3\u20134", reps:"8\u201312", label:"Build muscle" },
+  strength: { sets:"4\u20135", reps:"3\u20136", label:"Get stronger" },
+  fitness: { sets:"2\u20133", reps:"12\u201315", label:"General fitness" }
+};
+
+function generateTrainingPlan(goal, days, equipment){
+  const split = SPLITS[days] || SPLITS[3];
+  return split.map(day => ({
+    label: day.label,
+    exercises: day.patterns.map(pattern => pickRandom(EXERCISES[pattern][equipment]))
+  }));
+}
+
+function trainingDayCardHTML(day, scheme){
+  const rows = day.exercises.map(ex => `<div class="facts-row"><span class="k">${ex}</span><span class="v">${scheme.sets} \u00d7 ${scheme.reps}</span></div>`).join('');
+  return `
+    <div class="facts-panel">
+      <div class="facts-top">
+        <h3 style="font-size:19px;">${day.label}</h3>
+        <span class="facts-caption">${scheme.label}</span>
+      </div>
+      ${rows}
+    </div>
+  `;
+}
+
+function renderTrainingPlan(plan, scheme){
+  $('#trainingResults').innerHTML = `<div class="rail"><div class="rail-cards">${plan.map(d => trainingDayCardHTML(d, scheme)).join('')}</div></div>`;
+}
+
+bindSegmented('trainGoalSeg');
+bindSegmented('trainDaysSeg');
+bindSegmented('trainEquipSeg');
+
+$('#trainBtn').addEventListener('click', () => {
+  const goal = $('#trainGoalSeg .active').dataset.val;
+  const days = $('#trainDaysSeg .active').dataset.val;
+  const equipment = $('#trainEquipSeg .active').dataset.val;
+  renderTrainingPlan(generateTrainingPlan(goal, days, equipment), GOAL_SCHEMES[goal]);
+  $('#trainBtn').textContent = 'Regenerate training plan';
 });
 
 /* =========================================================
