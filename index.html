@@ -485,6 +485,24 @@
     .tabs{width:100%;}
     .tab-btn{flex:1;}
   }
+
+  /* ---------- Print / PDF export ---------- */
+  .print-header{display:none;}
+  @media print{
+    .topbar, .site-footer, .card, .upsell-box, .no-print, .panel-head .sub{ display:none !important; }
+    body{ background:#fff; }
+    .app{ max-width:100%; padding:0; }
+    .print-header{
+      display:block;
+      font-family:var(--font-display);
+      font-size:20px;
+      font-weight:600;
+      margin-bottom:18px;
+      padding-bottom:12px;
+      border-bottom:2px solid var(--pine);
+    }
+    .facts-panel{ break-inside:avoid; }
+  }
 </style>
 </head>
 <body>
@@ -586,11 +604,22 @@
       <div class="panel-head">
         <span class="eyebrow">Eat To Your Numbers</span>
         <h1>Build a day of eating around your macros</h1>
-        <p class="sub">A simple, macro-matched meal plan pieced together from real food combinations. Pulls your numbers from the calculator automatically \u2014 or set your own below.</p>
+        <p class="sub">A simple, macro-matched meal plan pieced together from real food combinations. Pulls your numbers from the calculator automatically — or set your own below.</p>
       </div>
 
       <div class="card">
         <div class="field-grid">
+          <div class="field span-2">
+            <label>Dietary preference</label>
+            <div class="segmented" id="dietTypeSeg">
+              <button type="button" class="active" data-val="omnivore">Omnivore</button>
+              <button type="button" data-val="vegetarian">Vegetarian</button>
+              <button type="button" data-val="vegan">Vegan</button>
+              <button type="button" data-val="pescatarian">Pescatarian</button>
+              <button type="button" data-val="carnivore">Carnivore</button>
+            </div>
+            <p class="activity-desc" id="dietTypeDesc"></p>
+          </div>
           <div class="field">
             <label for="dietKcal">Daily calories</label>
             <input type="number" id="dietKcal" value="2200" min="1200" max="5000">
@@ -608,7 +637,7 @@
             <input type="number" id="dietFat" value="70" min="15" max="200">
           </div>
         </div>
-        <p id="dietSourceNote" style="font-size:12.5px;color:var(--stone);margin:14px 0 0;">Run the calculator tab first and these numbers fill in automatically \u2014 or just edit them directly.</p>
+        <p id="dietSourceNote" style="font-size:12.5px;color:var(--stone);margin:14px 0 0;">Run the calculator tab first and these numbers fill in automatically — or just edit them directly.</p>
         <button class="btn-primary" id="dietBtn">Generate meal plan</button>
       </div>
 
@@ -616,7 +645,7 @@
 
       <div class="upsell-box">
         <h4>Want more variety?</h4>
-        <p>This free plan mixes from a curated set of whole foods to hit your numbers for one day. A paid tier is planned with a much wider food library, micronutrient targets (iron, B12, fiber and more), weekly rotations instead of a single repeating day, and grocery lists \u2014 weekly or monthly.</p>
+        <p>This free plan mixes from a curated set of whole foods to hit your numbers for one day. A paid tier is planned with a much wider food library, micronutrient targets (iron, B12, fiber and more), weekly rotations instead of a single repeating day, and grocery lists — weekly or monthly.</p>
       </div>
     </section>
 
@@ -625,7 +654,7 @@
       <div class="panel-head">
         <span class="eyebrow">Move With Purpose</span>
         <h1>Build a weekly training split</h1>
-        <p class="sub">A simple, balanced routine built from proven movement patterns \u2014 pick your goal, how many days you\u2019ve got, and what equipment you can use.</p>
+        <p class="sub">A simple, balanced routine built from proven movement patterns — pick your goal, how many days you’ve got, and what equipment you can use.</p>
       </div>
 
       <div class="card">
@@ -663,7 +692,7 @@
 
       <div class="upsell-box">
         <h4>Want progression built in?</h4>
-        <p>This free plan gives you a solid, balanced weekly structure. A paid tier is planned with week-to-week progression, deload weeks, and exercise substitutions if something\u2019s unavailable or bothers a joint \u2014 weekly or monthly, and combinable with the diet plan subscription above.</p>
+        <p>This free plan gives you a solid, balanced weekly structure. A paid tier is planned with week-to-week progression, deload weeks, and exercise substitutions if something’s unavailable or bothers a joint — weekly or monthly, and combinable with the diet plan subscription above.</p>
       </div>
     </section>
 
@@ -1222,49 +1251,71 @@ $('#calcBtn').addEventListener('click', () => {
    ========================================================= */
 const FOODS = {
   protein: [
-    { name:"Chicken breast", per100:{kcal:165, p:31, c:0, f:3.6}, max:250, meals:["lunch","dinner"] },
-    { name:"Salmon", per100:{kcal:208, p:20, c:0, f:13}, max:220, meals:["lunch","dinner"] },
-    { name:"Lean ground beef (93/7)", per100:{kcal:152, p:21, c:0, f:7}, max:220, meals:["lunch","dinner"] },
-    { name:"Egg", unit:"egg", pluralUnit:"eggs", perUnit:{kcal:78, p:6, c:0.6, f:5}, max:4, meals:["breakfast"] },
-    { name:"Greek yogurt (nonfat)", per100:{kcal:59, p:10, c:3.6, f:0.4}, max:300, meals:["breakfast","snack"] },
-    { name:"Tofu (firm)", per100:{kcal:144, p:17, c:3, f:8}, max:250, meals:["lunch","dinner"] },
-    { name:"Canned tuna (in water)", per100:{kcal:116, p:26, c:0, f:1}, max:200, meals:["lunch"] },
-    { name:"Turkey breast", per100:{kcal:135, p:30, c:0, f:1}, max:250, meals:["lunch","dinner"] },
-    { name:"Cottage cheese (low-fat)", per100:{kcal:84, p:11, c:3.4, f:2.5}, max:300, meals:["breakfast","snack"] },
-    { name:"Shrimp", per100:{kcal:99, p:24, c:0.2, f:0.3}, max:220, meals:["lunch","dinner"] }
+    { name:"Chicken breast", cat:"meat", per100:{kcal:165, p:31, c:0, f:3.6}, max:300, meals:["lunch","dinner"] },
+    { name:"Salmon", cat:"fish", per100:{kcal:208, p:20, c:0, f:13}, max:280, meals:["lunch","dinner"] },
+    { name:"Lean ground beef (93/7)", cat:"meat", per100:{kcal:152, p:21, c:0, f:7}, max:280, meals:["lunch","dinner"] },
+    { name:"Egg", cat:"dairyegg", unit:"egg", pluralUnit:"eggs", perUnit:{kcal:78, p:6, c:0.6, f:5}, max:4, meals:["breakfast"] },
+    { name:"Greek yogurt (nonfat)", cat:"dairyegg", per100:{kcal:59, p:10, c:3.6, f:0.4}, max:300, meals:["breakfast","snack"] },
+    { name:"Tofu (firm)", cat:"plant", per100:{kcal:144, p:17, c:3, f:8}, max:250, meals:["breakfast","lunch","dinner"] },
+    { name:"Canned tuna (in water)", cat:"fish", per100:{kcal:116, p:26, c:0, f:1}, max:200, meals:["lunch"] },
+    { name:"Turkey breast", cat:"meat", per100:{kcal:135, p:30, c:0, f:1}, max:300, meals:["lunch","dinner"] },
+    { name:"Cottage cheese (low-fat)", cat:"dairyegg", per100:{kcal:84, p:11, c:3.4, f:2.5}, max:300, meals:["breakfast","snack"] },
+    { name:"Shrimp", cat:"fish", per100:{kcal:99, p:24, c:0.2, f:0.3}, max:220, meals:["lunch","dinner"] },
+    { name:"Tempeh", cat:"plant", per100:{kcal:190, p:20, c:7.6, f:11}, max:220, meals:["lunch","dinner"] },
+    { name:"Lentils (cooked)", cat:"plant", per100:{kcal:116, p:9, c:20, f:0.4}, max:300, meals:["lunch","dinner"] },
+    { name:"Chickpeas (cooked)", cat:"plant", per100:{kcal:164, p:8.9, c:27, f:2.6}, max:300, meals:["lunch","dinner"] },
+    { name:"Edamame", cat:"plant", per100:{kcal:121, p:11, c:10, f:5}, max:250, meals:["lunch","dinner","snack"] },
+    { name:"Plant-based protein powder", cat:"plant", unit:"scoop", pluralUnit:"scoops", perUnit:{kcal:120, p:24, c:3, f:2}, max:2, meals:["breakfast","snack"] }
   ],
   carb: [
-    { name:"White rice (cooked)", per100:{kcal:130, p:2.7, c:28, f:0.3}, max:350, meals:["lunch","dinner"] },
-    { name:"Brown rice (cooked)", per100:{kcal:112, p:2.6, c:24, f:0.9}, max:350, meals:["lunch","dinner"] },
-    { name:"Rolled oats (dry)", per100:{kcal:389, p:17, c:66, f:7}, max:90, meals:["breakfast"] },
-    { name:"Potato (baked)", per100:{kcal:93, p:2.5, c:21, f:0.1}, max:350, meals:["lunch","dinner"] },
-    { name:"Sweet potato (baked)", per100:{kcal:90, p:2, c:21, f:0.1}, max:350, meals:["lunch","dinner"] },
-    { name:"Quinoa (cooked)", per100:{kcal:120, p:4.4, c:21, f:1.9}, max:300, meals:["lunch","dinner"] },
-    { name:"Whole wheat bread", unit:"slice", pluralUnit:"slices", perUnit:{kcal:69, p:3.6, c:12, f:1}, max:4, meals:["breakfast","snack"] },
-    { name:"Banana", per100:{kcal:89, p:1.1, c:23, f:0.3}, max:200, meals:["breakfast","snack"] },
-    { name:"Mixed berries", per100:{kcal:50, p:0.7, c:12, f:0.3}, max:250, meals:["breakfast","snack"] }
+    { name:"White rice (cooked)", cat:"plant", per100:{kcal:130, p:2.7, c:28, f:0.3}, max:350, meals:["lunch","dinner"] },
+    { name:"Brown rice (cooked)", cat:"plant", per100:{kcal:112, p:2.6, c:24, f:0.9}, max:350, meals:["lunch","dinner"] },
+    { name:"Rolled oats (dry)", cat:"plant", per100:{kcal:389, p:17, c:66, f:7}, max:90, meals:["breakfast"] },
+    { name:"Potato (baked)", cat:"plant", per100:{kcal:93, p:2.5, c:21, f:0.1}, max:350, meals:["lunch","dinner"] },
+    { name:"Sweet potato (baked)", cat:"plant", per100:{kcal:90, p:2, c:21, f:0.1}, max:350, meals:["lunch","dinner"] },
+    { name:"Quinoa (cooked)", cat:"plant", per100:{kcal:120, p:4.4, c:21, f:1.9}, max:300, meals:["lunch","dinner"] },
+    { name:"Whole wheat bread", cat:"plant", unit:"slice", pluralUnit:"slices", perUnit:{kcal:69, p:3.6, c:12, f:1}, max:4, meals:["breakfast","snack"] },
+    { name:"Banana", cat:"plant", per100:{kcal:89, p:1.1, c:23, f:0.3}, max:200, meals:["breakfast","snack"] },
+    { name:"Mixed berries", cat:"plant", per100:{kcal:50, p:0.7, c:12, f:0.3}, max:250, meals:["breakfast","snack"] }
   ],
   fat: [
-    { name:"Olive oil", unit:"tbsp", pluralUnit:"tbsp", perUnit:{kcal:119, p:0, c:0, f:13.5}, max:2, meals:["lunch","dinner"] },
-    { name:"Avocado", per100:{kcal:160, p:2, c:8.5, f:14.7}, max:150, meals:["lunch","dinner","breakfast"] },
-    { name:"Almonds", per100:{kcal:579, p:21, c:22, f:50}, max:50, meals:["snack"] },
-    { name:"Peanut butter", unit:"tbsp", pluralUnit:"tbsp", perUnit:{kcal:94, p:4, c:3, f:8}, max:3, meals:["breakfast","snack"] },
-    { name:"Walnuts", per100:{kcal:654, p:15, c:14, f:65}, max:50, meals:["snack"] },
-    { name:"Chia seeds", unit:"tbsp", pluralUnit:"tbsp", perUnit:{kcal:49, p:1.7, c:4.2, f:3}, max:2, meals:["breakfast","snack"] }
+    { name:"Olive oil", cat:"plant", unit:"tbsp", pluralUnit:"tbsp", perUnit:{kcal:119, p:0, c:0, f:13.5}, max:2, meals:["lunch","dinner"] },
+    { name:"Avocado", cat:"plant", per100:{kcal:160, p:2, c:8.5, f:14.7}, max:150, meals:["lunch","dinner","breakfast"] },
+    { name:"Almonds", cat:"plant", per100:{kcal:579, p:21, c:22, f:50}, max:50, meals:["snack"] },
+    { name:"Peanut butter", cat:"plant", unit:"tbsp", pluralUnit:"tbsp", perUnit:{kcal:94, p:4, c:3, f:8}, max:3, meals:["breakfast","snack"] },
+    { name:"Walnuts", cat:"plant", per100:{kcal:654, p:15, c:14, f:65}, max:50, meals:["snack"] },
+    { name:"Chia seeds", cat:"plant", unit:"tbsp", pluralUnit:"tbsp", perUnit:{kcal:49, p:1.7, c:4.2, f:3}, max:2, meals:["breakfast","snack"] },
+    { name:"Butter", cat:"dairyegg", unit:"tbsp", pluralUnit:"tbsp", perUnit:{kcal:102, p:0.1, c:0, f:11.5}, max:3, meals:["breakfast","lunch","dinner","snack"] }
   ],
   veg: [
-    { name:"Steamed broccoli", per100:{kcal:35, p:2.4, c:7, f:0.4}, max:150, meals:["lunch","dinner"] },
-    { name:"Spinach", per100:{kcal:23, p:2.9, c:3.6, f:0.4}, max:150, meals:["lunch","dinner"] },
-    { name:"Mixed greens salad", per100:{kcal:20, p:1.5, c:3.5, f:0.2}, max:150, meals:["lunch","dinner"] },
-    { name:"Bell peppers", per100:{kcal:31, p:1, c:6, f:0.3}, max:150, meals:["lunch","dinner"] },
-    { name:"Asparagus", per100:{kcal:22, p:2.4, c:4, f:0.2}, max:150, meals:["lunch","dinner"] },
-    { name:"Zucchini", per100:{kcal:17, p:1.2, c:3.1, f:0.3}, max:150, meals:["lunch","dinner"] }
+    { name:"Steamed broccoli", cat:"plant", per100:{kcal:35, p:2.4, c:7, f:0.4}, max:150, meals:["lunch","dinner"] },
+    { name:"Spinach", cat:"plant", per100:{kcal:23, p:2.9, c:3.6, f:0.4}, max:150, meals:["lunch","dinner"] },
+    { name:"Mixed greens salad", cat:"plant", per100:{kcal:20, p:1.5, c:3.5, f:0.2}, max:150, meals:["lunch","dinner"] },
+    { name:"Bell peppers", cat:"plant", per100:{kcal:31, p:1, c:6, f:0.3}, max:150, meals:["lunch","dinner"] },
+    { name:"Asparagus", cat:"plant", per100:{kcal:22, p:2.4, c:4, f:0.2}, max:150, meals:["lunch","dinner"] },
+    { name:"Zucchini", cat:"plant", per100:{kcal:17, p:1.2, c:3.1, f:0.3}, max:150, meals:["lunch","dinner"] }
   ]
+};
+
+const DIET_CATEGORIES = {
+  omnivore: ["plant","dairyegg","fish","meat"],
+  vegetarian: ["plant","dairyegg"],
+  vegan: ["plant"],
+  pescatarian: ["plant","dairyegg","fish"],
+  carnivore: ["dairyegg","fish","meat"]
+};
+const DIET_LABELS = {
+  omnivore: "No restrictions \u2014 the widest pool of combinations.",
+  vegetarian: "Plant foods, dairy and eggs \u2014 no meat or fish.",
+  vegan: "Plant foods only \u2014 no meat, fish, dairy or eggs.",
+  pescatarian: "Vegetarian plus fish and seafood \u2014 no other meat.",
+  carnivore: "Animal products only \u2014 no grains, produce or plant oils, so totals lean on protein and animal fat rather than the usual ratios."
 };
 
 const MEAL_SPLIT = { breakfast:0.25, lunch:0.35, dinner:0.30, snack:0.10 };
 const MEAL_LABELS = { breakfast:"Breakfast", lunch:"Lunch", dinner:"Dinner", snack:"Snack" };
 const MEAL_ORDER = ["breakfast","lunch","dinner","snack"];
+
 
 function pickRandom(arr){ return arr[Math.floor(Math.random() * arr.length)]; }
 
@@ -1282,6 +1333,12 @@ function portionForTarget(food, targetGrams, macroKey){
   return food.per100 ? (targetGrams / base) * 100 : (targetGrams / base);
 }
 
+function portionForKcal(food, kcalNeeded){
+  const base = food.per100 ? food.per100.kcal : food.perUnit.kcal;
+  if(!base || base <= 0) return food.per100 ? 100 : 1;
+  return food.per100 ? (kcalNeeded / base) * 100 : (kcalNeeded / base);
+}
+
 function roundPortion(food, amount){
   const clamped = food.max ? Math.min(amount, food.max) : amount;
   if(food.per100) return Math.max(10, Math.round(clamped / 5) * 5);
@@ -1295,17 +1352,24 @@ function fmtItem(food, amt){
   return `${food.name} \u2014 ${amtStr} ${unitWord}`;
 }
 
-function buildMeal(mealKey, kcalTarget, proteinTarget, carbTarget, fatTarget){
-  const proteinOptions = FOODS.protein.filter(f => f.meals.includes(mealKey));
-  const carbOptions = FOODS.carb.filter(f => f.meals.includes(mealKey));
-  const fatOptions = FOODS.fat.filter(f => f.meals.includes(mealKey));
-  const vegOptions = FOODS.veg.filter(f => f.meals.includes(mealKey));
+function buildMeal(mealKey, dietKey, kcalTarget, proteinTarget, carbTarget, fatTarget){
+  const allowed = DIET_CATEGORIES[dietKey] || DIET_CATEGORIES.omnivore;
+  const proteinOptions = FOODS.protein.filter(f => f.meals.includes(mealKey) && allowed.includes(f.cat));
+  const carbOptions = FOODS.carb.filter(f => f.meals.includes(mealKey) && allowed.includes(f.cat));
+  const fatOptions = FOODS.fat.filter(f => f.meals.includes(mealKey) && allowed.includes(f.cat));
+  const vegOptions = FOODS.veg.filter(f => f.meals.includes(mealKey) && allowed.includes(f.cat));
 
   const items = [];
   const totals = { kcal:0, p:0, c:0, f:0 };
   function addItem(food, amt){
     const m = macroOf(food, amt);
-    items.push({ food, amt, macro:m });
+    const existing = items.find(it => it.food === food);
+    if(existing){
+      existing.amt += amt;
+      existing.macro = macroOf(food, existing.amt);
+    } else {
+      items.push({ food, amt, macro:m });
+    }
     totals.kcal += m.kcal; totals.p += m.p; totals.c += m.c; totals.f += m.f;
   }
 
@@ -1333,13 +1397,21 @@ function buildMeal(mealKey, kcalTarget, proteinTarget, carbTarget, fatTarget){
     addItem(pickRandom(vegOptions), 100);
   }
 
+  const kcalGap = kcalTarget - totals.kcal;
+  if(kcalGap > kcalTarget * 0.25 && fatOptions.length){
+    const used = items.map(it => it.food);
+    const pool = fatOptions.filter(f => !used.includes(f));
+    const food = pickRandom(pool.length ? pool : fatOptions);
+    addItem(food, roundPortion(food, portionForKcal(food, kcalGap)));
+  }
+
   return { mealKey, items, totals };
 }
 
-function generateDietPlan(targetKcal, targetP, targetC, targetF){
+function generateDietPlan(dietKey, targetKcal, targetP, targetC, targetF){
   const meals = MEAL_ORDER.map(mealKey => {
     const share = MEAL_SPLIT[mealKey];
-    return buildMeal(mealKey, targetKcal * share, targetP * share, targetC * share, targetF * share);
+    return buildMeal(mealKey, dietKey, targetKcal * share, targetP * share, targetC * share, targetF * share);
   });
   const dayTotals = meals.reduce((acc, m) => ({
     kcal: acc.kcal + m.totals.kcal, p: acc.p + m.totals.p, c: acc.c + m.totals.c, f: acc.f + m.totals.f
@@ -1360,8 +1432,10 @@ function mealCardHTML(meal){
   `;
 }
 
-function renderDietPlan(plan, targets){
+function renderDietPlan(plan, targets, dietKey){
   const mealsHTML = plan.meals.map(mealCardHTML).join('');
+  const dateStr = new Date().toLocaleDateString(undefined, {year:'numeric', month:'long', day:'numeric'});
+  const dietLabel = $('#dietTypeSeg .active') ? $('#dietTypeSeg .active').textContent : 'Omnivore';
   const totalsHTML = `
     <div class="facts-panel">
       <div class="facts-top">
@@ -1378,17 +1452,29 @@ function renderDietPlan(plan, targets){
       </div>
     </div>
   `;
-  $('#dietResults').innerHTML = `<div class="rail"><div class="rail-cards">${mealsHTML}</div></div>` + totalsHTML;
+  $('#dietResults').innerHTML =
+    `<div class="print-header">Health Panel \u2014 Diet Plan (${dietLabel}) \u2014 ${dateStr}</div>` +
+    `<button type="button" class="btn-ghost no-print" style="margin-bottom:18px;" onclick="window.print()">\u2913 Export as PDF</button>` +
+    `<div class="rail"><div class="rail-cards">${mealsHTML}</div></div>` + totalsHTML;
 }
 
+bindSegmented('dietTypeSeg');
+function updateDietTypeDesc(){
+  const active = $('#dietTypeSeg .active');
+  $('#dietTypeDesc').textContent = active ? (DIET_LABELS[active.dataset.val] || '') : '';
+}
+$('#dietTypeSeg').addEventListener('click', updateDietTypeDesc);
+updateDietTypeDesc();
+
 $('#dietBtn').addEventListener('click', () => {
+  const dietKey = $('#dietTypeSeg .active').dataset.val;
   const targets = {
     kcal: parseFloat($('#dietKcal').value) || 2000,
     p: parseFloat($('#dietProtein').value) || 130,
     c: parseFloat($('#dietCarb').value) || 200,
     f: parseFloat($('#dietFat').value) || 60
   };
-  renderDietPlan(generateDietPlan(targets.kcal, targets.p, targets.c, targets.f), targets);
+  renderDietPlan(generateDietPlan(dietKey, targets.kcal, targets.p, targets.c, targets.f), targets, dietKey);
   $('#dietBtn').textContent = 'Regenerate meal plan';
 });
 
@@ -1412,30 +1498,30 @@ const SPLITS = {
     { label:"Full Body B", patterns:["hinge","vpush","vpull","squat","cond"] }
   ],
   3: [
-    { label:"Full Body A", patterns:["squat","hpush","hpull","core"] },
-    { label:"Full Body B", patterns:["hinge","vpush","vpull","cond"] },
-    { label:"Full Body C", patterns:["squat","hpull","hpush","core"] }
+    { label:"Full Body A", patterns:["squat","hpush","hpull","hinge","core"] },
+    { label:"Full Body B", patterns:["hinge","vpush","vpull","squat","cond"] },
+    { label:"Full Body C", patterns:["squat","hpull","hpush","core","cond"] }
   ],
   4: [
     { label:"Upper A", patterns:["hpush","hpull","vpush","vpull","core"] },
-    { label:"Lower A", patterns:["squat","hinge","cond","core"] },
+    { label:"Lower A", patterns:["squat","hinge","squat","cond","core"] },
     { label:"Upper B", patterns:["vpush","vpull","hpush","hpull","core"] },
-    { label:"Lower B", patterns:["hinge","squat","cond","core"] }
+    { label:"Lower B", patterns:["hinge","squat","hinge","cond","core"] }
   ],
   5: [
-    { label:"Push", patterns:["hpush","vpush","core"] },
-    { label:"Pull", patterns:["hpull","vpull","core"] },
-    { label:"Legs", patterns:["squat","hinge","cond"] },
-    { label:"Upper", patterns:["hpush","hpull","vpush","vpull"] },
-    { label:"Lower", patterns:["squat","hinge","core"] }
+    { label:"Push", patterns:["hpush","vpush","hpush","core","cond"] },
+    { label:"Pull", patterns:["hpull","vpull","hpull","core","cond"] },
+    { label:"Legs", patterns:["squat","hinge","squat","cond","core"] },
+    { label:"Upper", patterns:["hpush","hpull","vpush","vpull","core"] },
+    { label:"Lower", patterns:["squat","hinge","hinge","cond","core"] }
   ],
   6: [
-    { label:"Push A", patterns:["hpush","vpush","core"] },
-    { label:"Pull A", patterns:["hpull","vpull","core"] },
-    { label:"Legs A", patterns:["squat","hinge","cond"] },
-    { label:"Push B", patterns:["hpush","vpush","core"] },
-    { label:"Pull B", patterns:["hpull","vpull","core"] },
-    { label:"Legs B", patterns:["squat","hinge","cond"] }
+    { label:"Push A", patterns:["hpush","vpush","hpush","core","cond"] },
+    { label:"Pull A", patterns:["hpull","vpull","hpull","core","cond"] },
+    { label:"Legs A", patterns:["squat","hinge","squat","cond","core"] },
+    { label:"Push B", patterns:["vpush","hpush","vpush","core","cond"] },
+    { label:"Pull B", patterns:["vpull","hpull","vpull","core","cond"] },
+    { label:"Legs B", patterns:["hinge","squat","hinge","cond","core"] }
   ]
 };
 
@@ -1445,12 +1531,23 @@ const GOAL_SCHEMES = {
   fitness: { sets:"2\u20133", reps:"12\u201315", label:"General fitness" }
 };
 
+function pickUnique(arr, usedSet){
+  const options = arr.filter(x => !usedSet.has(x));
+  const pool = options.length ? options : arr;
+  const choice = pickRandom(pool);
+  usedSet.add(choice);
+  return choice;
+}
+
 function generateTrainingPlan(goal, days, equipment){
   const split = SPLITS[days] || SPLITS[3];
-  return split.map(day => ({
-    label: day.label,
-    exercises: day.patterns.map(pattern => pickRandom(EXERCISES[pattern][equipment]))
-  }));
+  return split.map(day => {
+    const used = new Set();
+    return {
+      label: day.label,
+      exercises: day.patterns.map(pattern => pickUnique(EXERCISES[pattern][equipment], used))
+    };
+  });
 }
 
 function trainingDayCardHTML(day, scheme){
@@ -1467,7 +1564,11 @@ function trainingDayCardHTML(day, scheme){
 }
 
 function renderTrainingPlan(plan, scheme){
-  $('#trainingResults').innerHTML = `<div class="rail"><div class="rail-cards">${plan.map(d => trainingDayCardHTML(d, scheme)).join('')}</div></div>`;
+  const dateStr = new Date().toLocaleDateString(undefined, {year:'numeric', month:'long', day:'numeric'});
+  $('#trainingResults').innerHTML =
+    `<div class="print-header">Health Panel \u2014 Training Plan (${scheme.label}) \u2014 ${dateStr}</div>` +
+    `<button type="button" class="btn-ghost no-print" style="margin-bottom:18px;" onclick="window.print()">\u2913 Export as PDF</button>` +
+    `<div class="rail"><div class="rail-cards">${plan.map(d => trainingDayCardHTML(d, scheme)).join('')}</div></div>`;
 }
 
 bindSegmented('trainGoalSeg');
