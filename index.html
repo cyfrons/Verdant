@@ -612,14 +612,19 @@
         <div class="field-grid">
           <div class="field span-2">
             <label>Dietary preference</label>
-            <div class="segmented" id="dietTypeSeg">
+            <div class="segmented goal" id="dietTypeSeg" style="grid-template-columns:repeat(3,1fr);">
               <button type="button" class="active" data-val="omnivore">Omnivore</button>
               <button type="button" data-val="vegetarian">Vegetarian</button>
               <button type="button" data-val="vegan">Vegan</button>
               <button type="button" data-val="pescatarian">Pescatarian</button>
               <button type="button" data-val="carnivore">Carnivore</button>
+              <button type="button" data-val="keto">Keto</button>
             </div>
             <p class="activity-desc" id="dietTypeDesc"></p>
+          </div>
+          <div class="field span-2">
+            <label for="dietAvoid">Anything to avoid? (optional)</label>
+            <input type="text" id="dietAvoid" placeholder="e.g. no dairy, avoid shellfish, gluten-free">
           </div>
           <div class="field">
             <label for="dietKcal">Daily calories</label>
@@ -638,7 +643,7 @@
             <input type="number" id="dietFat" value="70" min="15" max="200">
           </div>
         </div>
-        <p id="dietSourceNote" style="font-size:12.5px;color:var(--stone);margin:14px 0 0;">Run the calculator tab first and these numbers fill in automatically — or just edit them directly.</p>
+        <p id="dietSourceNote" style="font-size:12.5px;color:var(--stone);margin:14px 0 0;">Run the calculator tab first and these numbers fill in automatically — or just edit them directly. Calories and macros stay in sync as you edit either.</p>
         <button class="btn-primary" id="dietBtn">Generate meal plan</button>
       </div>
 
@@ -1263,8 +1268,8 @@ const FOODS = {
     { name:"Cottage cheese (low-fat)", cat:"dairyegg", per100:{kcal:84, p:11, c:3.4, f:2.5}, max:300, meals:["breakfast","snack"] },
     { name:"Shrimp", cat:"fish", per100:{kcal:99, p:24, c:0.2, f:0.3}, max:220, meals:["lunch","dinner"] },
     { name:"Tempeh", cat:"plant", per100:{kcal:190, p:20, c:7.6, f:11}, max:220, meals:["lunch","dinner"] },
-    { name:"Lentils (cooked)", cat:"plant", per100:{kcal:116, p:9, c:20, f:0.4}, max:300, meals:["lunch","dinner"] },
-    { name:"Chickpeas (cooked)", cat:"plant", per100:{kcal:164, p:8.9, c:27, f:2.6}, max:300, meals:["lunch","dinner"] },
+    { name:"Lentils (cooked)", cat:"plant", ketoExclude:true, per100:{kcal:116, p:9, c:20, f:0.4}, max:300, meals:["lunch","dinner"] },
+    { name:"Chickpeas (cooked)", cat:"plant", ketoExclude:true, per100:{kcal:164, p:8.9, c:27, f:2.6}, max:300, meals:["lunch","dinner"] },
     { name:"Edamame", cat:"plant", per100:{kcal:121, p:11, c:10, f:5}, max:250, meals:["lunch","dinner","snack"] },
     { name:"Plant-based protein powder", cat:"plant", unit:"scoop", pluralUnit:"scoops", perUnit:{kcal:120, p:24, c:3, f:2}, max:2, meals:["breakfast","snack"] }
   ],
@@ -1303,15 +1308,48 @@ const DIET_CATEGORIES = {
   vegetarian: ["plant","dairyegg"],
   vegan: ["plant"],
   pescatarian: ["plant","dairyegg","fish"],
-  carnivore: ["dairyegg","fish","meat"]
+  carnivore: ["dairyegg","fish","meat"],
+  keto: ["plant","dairyegg","fish","meat"]
 };
 const DIET_LABELS = {
   omnivore: "No restrictions \u2014 the widest pool of combinations.",
   vegetarian: "Plant foods, dairy and eggs \u2014 no meat or fish.",
   vegan: "Plant foods only \u2014 no meat, fish, dairy or eggs.",
   pescatarian: "Vegetarian plus fish and seafood \u2014 no other meat.",
-  carnivore: "Animal products only \u2014 no grains, produce or plant oils, so totals lean on protein and animal fat rather than the usual ratios."
+  carnivore: "Animal products only \u2014 no grains, produce or plant oils, so totals lean on protein and animal fat rather than the usual ratios.",
+  keto: "Very low carb, high fat \u2014 skips grains, starchy carbs and fruit; leans on protein, fat and low-carb vegetables instead."
 };
+
+const FOOD_AVOID_KEYWORDS = {
+  "Greek yogurt (nonfat)": ["dairy","lactose","milk"],
+  "Cottage cheese (low-fat)": ["dairy","lactose","milk"],
+  "Butter": ["dairy","lactose","milk"],
+  "Whole wheat bread": ["gluten","wheat","celiac"],
+  "Almonds": ["nut","nuts","almond"],
+  "Walnuts": ["nut","nuts","walnut"],
+  "Peanut butter": ["nut","nuts","peanut"],
+  "Shrimp": ["shellfish","shrimp","crustacean"],
+  "Salmon": ["fish","seafood","salmon"],
+  "Canned tuna (in water)": ["fish","seafood","tuna"],
+  "Tofu (firm)": ["soy","tofu"],
+  "Tempeh": ["soy","tempeh"],
+  "Edamame": ["soy","edamame"],
+  "Egg": ["egg"],
+  "Lean ground beef (93/7)": ["beef","red meat"],
+  "Chicken breast": ["chicken","poultry"],
+  "Turkey breast": ["turkey","poultry"],
+  "Banana": ["sugar","fruit"],
+  "Mixed berries": ["sugar","fruit"]
+};
+function freeTextExclusions(text){
+  const t = (text || '').toLowerCase();
+  const excluded = new Set();
+  if(!t.trim()) return excluded;
+  Object.keys(FOOD_AVOID_KEYWORDS).forEach(foodName => {
+    if(FOOD_AVOID_KEYWORDS[foodName].some(kw => t.includes(kw))) excluded.add(foodName);
+  });
+  return excluded;
+}
 
 const MEAL_SPLIT = { breakfast:0.25, lunch:0.35, dinner:0.30, snack:0.10 };
 const MEAL_LABELS = { breakfast:"Breakfast", lunch:"Lunch", dinner:"Dinner", snack:"Snack" };
@@ -1353,12 +1391,14 @@ function fmtItem(food, amt){
   return `${food.name} \u2014 ${amtStr} ${unitWord}`;
 }
 
-function buildMeal(mealKey, dietKey, kcalTarget, proteinTarget, carbTarget, fatTarget){
+function buildMeal(mealKey, dietKey, excluded, kcalTarget, proteinTarget, carbTarget, fatTarget){
   const allowed = DIET_CATEGORIES[dietKey] || DIET_CATEGORIES.omnivore;
-  const proteinOptions = FOODS.protein.filter(f => f.meals.includes(mealKey) && allowed.includes(f.cat));
-  const carbOptions = FOODS.carb.filter(f => f.meals.includes(mealKey) && allowed.includes(f.cat));
-  const fatOptions = FOODS.fat.filter(f => f.meals.includes(mealKey) && allowed.includes(f.cat));
-  const vegOptions = FOODS.veg.filter(f => f.meals.includes(mealKey) && allowed.includes(f.cat));
+  const notExcluded = f => !excluded.has(f.name);
+  const ketoOk = f => dietKey !== 'keto' || !f.ketoExclude;
+  const proteinOptions = FOODS.protein.filter(f => f.meals.includes(mealKey) && allowed.includes(f.cat) && notExcluded(f) && ketoOk(f));
+  const carbOptions = (dietKey === 'keto') ? [] : FOODS.carb.filter(f => f.meals.includes(mealKey) && allowed.includes(f.cat) && notExcluded(f));
+  const fatOptions = FOODS.fat.filter(f => f.meals.includes(mealKey) && allowed.includes(f.cat) && notExcluded(f));
+  const vegOptions = FOODS.veg.filter(f => f.meals.includes(mealKey) && allowed.includes(f.cat) && notExcluded(f));
 
   const items = [];
   const totals = { kcal:0, p:0, c:0, f:0 };
@@ -1394,7 +1434,8 @@ function buildMeal(mealKey, dietKey, kcalTarget, proteinTarget, carbTarget, fatT
     const remaining = Math.max(fatTarget - totals.f, 2);
     addItem(food, roundPortion(food, portionForTarget(food, remaining, 'f')));
   }
-  if(vegOptions.length && (mealKey === 'lunch' || mealKey === 'dinner')){
+  const vegMeals = dietKey === 'keto' ? true : (mealKey === 'lunch' || mealKey === 'dinner');
+  if(vegOptions.length && vegMeals){
     addItem(pickRandom(vegOptions), 100);
   }
 
@@ -1409,16 +1450,17 @@ function buildMeal(mealKey, dietKey, kcalTarget, proteinTarget, carbTarget, fatT
   return { mealKey, items, totals };
 }
 
-function generateDietPlan(dietKey, targetKcal, targetP, targetC, targetF){
+function generateDietPlan(dietKey, excluded, targetKcal, targetP, targetC, targetF){
   const meals = MEAL_ORDER.map(mealKey => {
     const share = MEAL_SPLIT[mealKey];
-    return buildMeal(mealKey, dietKey, targetKcal * share, targetP * share, targetC * share, targetF * share);
+    return buildMeal(mealKey, dietKey, excluded, targetKcal * share, targetP * share, targetC * share, targetF * share);
   });
   const dayTotals = meals.reduce((acc, m) => ({
     kcal: acc.kcal + m.totals.kcal, p: acc.p + m.totals.p, c: acc.c + m.totals.c, f: acc.f + m.totals.f
   }), { kcal:0, p:0, c:0, f:0 });
   return { meals, dayTotals };
 }
+
 
 function mealCardHTML(meal){
   const rows = meal.items.map(it => `<div class="facts-row"><span class="k">${fmtItem(it.food, it.amt)}</span><span class="v">${r0(it.macro.kcal)} kcal</span></div>`).join('');
@@ -1467,17 +1509,42 @@ function updateDietTypeDesc(){
 $('#dietTypeSeg').addEventListener('click', updateDietTypeDesc);
 updateDietTypeDesc();
 
+function macroKcalSum(){
+  const p = parseFloat($('#dietProtein').value) || 0;
+  const c = parseFloat($('#dietCarb').value) || 0;
+  const f = parseFloat($('#dietFat').value) || 0;
+  return p * 4 + c * 4 + f * 9;
+}
+function syncKcalFromMacros(){
+  $('#dietKcal').value = r0(macroKcalSum());
+}
+function syncMacrosFromKcal(){
+  const newKcal = parseFloat($('#dietKcal').value) || 0;
+  const currentKcal = macroKcalSum();
+  if(currentKcal <= 0 || newKcal <= 0) return;
+  const ratio = newKcal / currentKcal;
+  $('#dietProtein').value = r0((parseFloat($('#dietProtein').value) || 0) * ratio);
+  $('#dietCarb').value = r0((parseFloat($('#dietCarb').value) || 0) * ratio);
+  $('#dietFat').value = r0((parseFloat($('#dietFat').value) || 0) * ratio);
+}
+$('#dietProtein').addEventListener('input', syncKcalFromMacros);
+$('#dietCarb').addEventListener('input', syncKcalFromMacros);
+$('#dietFat').addEventListener('input', syncKcalFromMacros);
+$('#dietKcal').addEventListener('input', syncMacrosFromKcal);
+
 $('#dietBtn').addEventListener('click', () => {
   const dietKey = $('#dietTypeSeg .active').dataset.val;
+  const excluded = freeTextExclusions($('#dietAvoid').value);
   const targets = {
     kcal: parseFloat($('#dietKcal').value) || 2000,
     p: parseFloat($('#dietProtein').value) || 130,
     c: parseFloat($('#dietCarb').value) || 200,
     f: parseFloat($('#dietFat').value) || 60
   };
-  renderDietPlan(generateDietPlan(dietKey, targets.kcal, targets.p, targets.c, targets.f), targets, dietKey);
+  renderDietPlan(generateDietPlan(dietKey, excluded, targets.kcal, targets.p, targets.c, targets.f), targets, dietKey);
   $('#dietBtn').textContent = 'Regenerate meal plan';
 });
+
 
 /* =========================================================
    TRAINING PLAN CREATOR
